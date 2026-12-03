@@ -31,6 +31,14 @@ page left/right, tap ‹ ›, or tap a bar in the 7-day chart to change day; tap
 Also: optional protein tracking, a daily goal with progress bar, a 7-day chart, Dropbox auto-sync
 across devices, and backup export/import.
 
+**Trends & stats** (the link next to the 7-day chart, or `#trends`) shows your history over 7 days, 30 days,
+90 days, a year, or everything: average calories per day (compared with the previous period), days logged and
+your logging streak, days at or under goal, average protein, and your highest and lowest days. Below them are
+charts of daily calories (with goal line and 7-day average), daily protein, and average by weekday, plus your top
+foods by calories and a table of daily numbers. Tap a bar for details; tap the date in that popup, or a row in the
+table, to open that day. Ranges over 120 days are shown as weekly averages. Days with nothing logged are left out
+of the averages.
+
 ## Install on your phone
 - **iPhone:** open the live URL in Safari → Share → "Add to Home Screen".
 - **Android:** open it in Chrome → ⋮ → "Install app" or "Add to Home screen".

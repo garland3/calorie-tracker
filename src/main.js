@@ -6,6 +6,7 @@ import {
 import * as dropbox from './dropbox.js';
 import * as ai from './ai.js';
 import { groupMeals, parseInput, suggest } from './parse.js';
+import { initTrends, renderTrends, showTrends } from './trends.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -147,11 +148,29 @@ function render() {
     ).join('');
 
   updateDock();
+  renderTrends();
   if (document.activeElement !== $('goal')) $('goal').value = goal || '';
   const connected = dropbox.isConnected();
   $('dbxOn').hidden = !connected;
   $('dbxOff').hidden = connected;
 }
+
+// ---------- Trends subpage (#trends) ----------
+// A hash route, so the phone's back gesture/button returns to the day view and it works offline.
+let trendsPushed = false; // opened from inside the app, so "Back" can just go back in history
+const route = () => showTrends(location.hash === '#trends');
+window.addEventListener('hashchange', route);
+$('trendsLink').onclick = () => { trendsPushed = true; };
+function leaveTrends() {
+  if (trendsPushed) { trendsPushed = false; history.back(); }
+  else { history.replaceState(null, '', location.pathname + location.search); route(); }
+}
+$('trendsBack').onclick = leaveTrends;
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('trends').hidden) leaveTrends(); });
+initTrends({
+  data: () => data,
+  openDay: day => { leaveTrends(); goTo(day); },
+});
 
 // ---------- the "What did you eat?" bar ----------
 // One box does it all: a number adds calories, "name 300" adds a named food, a food you've had before
@@ -595,6 +614,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 render();
+route();
 // Coming back from Dropbox's sign-in page (redirect flow)?
 dropbox.handleRedirect().then(r => {
   if (r?.ok) { toast('Dropbox connected'); render(); }
