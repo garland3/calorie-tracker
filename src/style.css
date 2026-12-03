@@ -146,3 +146,57 @@ details.advanced summary{font-weight:400;font-size:14px}
   background:var(--text);color:var(--bg);box-shadow:0 4px 16px rgb(0 0 0 / .2)}
 .toast[hidden]{display:none}
 .toast button{background:transparent;color:var(--bg);font-weight:700;min-height:44px}
+
+/* ---------- Trends subpage ---------- */
+.sechead{display:flex;justify-content:space-between;align-items:baseline}
+.sechead .more{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0 10px 12px}
+.page{flex:1;min-height:0;width:100%;max-width:552px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.trends-head{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:8px 6px 4px}
+.trends-head h1{font-size:20px;margin:0}
+.range{display:flex;gap:4px;padding:4px;margin:4px 0 16px;background:var(--accent-soft);border-radius:12px}
+.range button{flex:1;min-height:40px;padding:0;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
+.range button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:28px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tile .tl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tile .tv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.tile .tv small{font-size:14px;font-weight:600;color:var(--muted)}
+.tile .ts{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:10px;border-radius:3px 3px 0 0}
+.sw.bar{background:var(--accent)}
+.sw.over{background:var(--over)}
+.sw.trend{height:0;border-top:2px solid var(--text);border-radius:0}
+.sw.goal{height:0;border-top:1.5px dashed var(--muted);border-radius:0}
+.chart{position:relative;user-select:none;-webkit-user-select:none}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;stroke:none;fill:none}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .grid.base{stroke:var(--muted);opacity:.5}
+.chart .ylab,.chart .xlab{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.chart .bar{fill:var(--accent)}
+.chart .bar.over{fill:var(--over)}
+.chart .bar.active{opacity:.7}
+.chart .goal{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.chart .trend{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .cursor{stroke:var(--muted);stroke-width:1;opacity:.5;pointer-events:none}
+.chart .tip{position:absolute;top:-6px;transform:translateY(-100%);z-index:3;background:var(--text);color:var(--bg);
+  font-size:13px;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;cursor:pointer;
+  box-shadow:0 2px 8px rgb(0 0 0 / .2)}
+.chart .tip .m{opacity:.75}
+.chart .tip u{text-decoration-thickness:1px;text-underline-offset:2px}
+.chart + .hint{margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.foods td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.foods .fn{overflow-wrap:anywhere}
+.foods .fc{color:var(--muted);font-size:13px;margin-left:6px}
+.foods .fbar{height:4px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden}
+.foods .fbar div{height:100%;background:var(--accent);border-radius:2px}
+.foods .fk{text-align:right;font-weight:600;padding-left:12px;white-space:nowrap}
+.foods .fp{text-align:right;color:var(--muted);font-size:13px;padding-left:10px;width:3.5em}
+details.table table{font-size:14px}
+details.table th{text-align:right;color:var(--muted);font-weight:600;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+details.table td{text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}
+details.table th:first-child,details.table td:first-child{text-align:left}
+details.table tr[data-day]{cursor:pointer}

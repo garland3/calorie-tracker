@@ -57,7 +57,7 @@
   <section id="meals" aria-label="Eaten"></section>
 
   <section>
-    <h2>Last 7 days</h2>
+    <div class="sechead"><h2>Last 7 days</h2><a class="more" href="#trends" id="trendsLink">Trends &amp; stats ›</a></div>
     <div class="week" id="week"></div>
   </section>
 
@@ -106,6 +106,16 @@
     </details>
   </section>
 </main>
+
+<!-- Trends subpage (#trends): metrics and charts over time. -->
+<div class="page" id="trends" hidden>
+  <header class="trends-head">
+    <button type="button" class="icon" id="trendsBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>Trends</h1>
+  </header>
+  <div class="range" id="rangeBar" role="group" aria-label="Time range"></div>
+  <div id="trendsBody"></div>
+</div>
 
 <!-- AI estimate review: a bottom sheet so the buttons stay under your thumb. -->
 <div class="sheet" id="aiSheet" hidden>
