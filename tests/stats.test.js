@@ -18,9 +18,9 @@ describe('dailySeries', () => {
       e('2026-03-03', 900), e('2026-03-03', 100, { deleted: true }), e('2026-02-28', 999),
     ]);
     expect(dailySeries(data, '2026-03-01', '2026-03-03')).toEqual([
-      { day: '2026-03-01', kcal: 800, protein: 30, count: 2, logged: true },
-      { day: '2026-03-02', kcal: 0, protein: 0, count: 0, logged: false },
-      { day: '2026-03-03', kcal: 900, protein: 0, count: 1, logged: true },
+      { day: '2026-03-01', kcal: 800, protein: 30, hasProtein: true, count: 2, logged: true },
+      { day: '2026-03-02', kcal: 0, protein: 0, hasProtein: false, count: 0, logged: false },
+      { day: '2026-03-03', kcal: 900, protein: 0, hasProtein: false, count: 1, logged: true },
     ]);
     expect(firstDay(data)).toBe('2026-02-28');
   });
@@ -44,6 +44,12 @@ describe('summarize', () => {
     const empty = summarize(dailySeries(doc([]), '2026-03-01', '2026-03-02'));
     expect(empty.avgKcal).toBeNull();
     expect(empty.max).toBeNull();
+  });
+  it('counts a recorded 0 g protein day in the protein average, but not days with protein unrecorded', () => {
+    const d = doc([e('2026-03-01', 500, { protein: 0 }), e('2026-03-02', 500, { protein: 100 }), e('2026-03-03', 500)]);
+    const s2 = dailySeries(d, '2026-03-01', '2026-03-03');
+    expect(summarize(s2).avgProtein).toBe(50);
+    expect(weeklyBuckets(s2)[0].protein).toBe(50);
   });
   it('rolling average skips empty days', () => {
     expect(rollingAverage(series, 2)).toEqual([1800, 2100, 2400, 1500]);

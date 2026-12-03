@@ -125,9 +125,15 @@ function barChart(el, points, { goal = 0, line = null, height = 180, xLabels = n
     cursor.setAttribute('visibility', 'hidden');
     svgEl.querySelector('.bar.active')?.classList.remove('active');
   };
-  svgEl.addEventListener('pointermove', show);
-  svgEl.addEventListener('pointerdown', show);
-  svgEl.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hide(); });
+  // With a mouse, leaving the chart hides the popup after a short delay, so you can move onto it and click the date.
+  let hideTimer = null;
+  const keep = () => clearTimeout(hideTimer);
+  const hideSoon = ev => { if (ev.pointerType === 'mouse') { keep(); hideTimer = setTimeout(hide, 300); } };
+  svgEl.addEventListener('pointermove', ev => { keep(); show(ev); });
+  svgEl.addEventListener('pointerdown', ev => { keep(); show(ev); });
+  svgEl.addEventListener('pointerleave', hideSoon);
+  tip.addEventListener('pointerenter', keep);
+  tip.addEventListener('pointerleave', hideSoon);
   if (onPick) {
     svgEl.addEventListener('dblclick', () => { if (active >= 0) onPick(active); });
     tip.addEventListener('click', () => { if (active >= 0) onPick(active); });
@@ -151,8 +157,7 @@ export function renderTrends() {
   const r = RANGES.find(x => x.id === range);
   const first = firstDay(data);
 
-  $('rangeBar').innerHTML = RANGES.map(x =>
-    `<button type="button" data-range="${x.id}" aria-pressed="${x.id === range}">${x.label}</button>`).join('');
+  for (const b of $('rangeBar').children) b.setAttribute('aria-pressed', String(b.dataset.range === range));
 
   if (!first) {
     $('trendsBody').innerHTML = '<p class="empty">Log some food and your trends will show up here.</p>';
@@ -186,7 +191,7 @@ export function renderTrends() {
 
   const weekly = n > WEEKLY_OVER;
   const pts = weekly ? weeklyBuckets(series) : series;
-  const anyProtein = series.some(x => x.protein > 0);
+  const anyProtein = series.some(x => x.hasProtein);
   const wd = weekdayAverages(series);
   const foods = topFoods(data, from, today);
   const foodMax = Math.max(1, ...foods.map(f => f.kcal));
@@ -210,12 +215,13 @@ export function renderTrends() {
       '</tbody></table></section>' : '') +
     '<section><details class="table"><summary>Show daily numbers</summary><table><thead><tr><th>Day</th><th>kcal</th><th>Protein</th><th>Items</th></tr></thead><tbody>' +
       series.filter(x => x.logged).reverse().map(x =>
-        `<tr data-day="${x.day}"><td>${fmtDay(x.day)}</td><td>${num(x.kcal)}</td><td>${x.protein ? x.protein + ' g' : '–'}</td><td>${x.count}</td></tr>`).join('') +
+        `<tr data-day="${x.day}"><td><button type="button" class="daylink">${fmtDay(x.day)}</button></td><td>${num(x.kcal)}</td><td>${x.hasProtein ? x.protein + ' g' : '–'}</td><td>${x.count}</td></tr>`).join('') +
     '</tbody></table></details></section>';
 
   const xl = i => (weekly || n > 14 ? fmtDay(pts[i].day, { month: 'short', day: 'numeric' }) : fmtDay(pts[i].day, { weekday: 'narrow' }));
   const labelIdx = n <= 14 ? null : spread(pts.length);
-  const avg = weekly ? null : rollingAverage(series, 7);
+  // Start 6 days early so each day's 7-day average includes the days just before the range.
+  const avg = weekly ? null : rollingAverage(dailySeries(data, shift(from, -6), today), 7).slice(6);
   const dayTip = (p, i, extra) => weekly
     ? `<b>${fmtDay(p.day, { month: 'short', day: 'numeric' })} – ${fmtDay(p.to, { month: 'short', day: 'numeric' })}</b>` +
       (p.logged ? `<br>${extra(p)} avg/day · ${p.loggedDays} day${p.loggedDays === 1 ? '' : 's'} logged` : '<br>Nothing logged')
@@ -234,7 +240,7 @@ export function renderTrends() {
     barChart($('chartProt'), pts.map((p, i) => ({
       value: p.protein,
       label: xl(i),
-      tip: dayTip(p, i, x => (x.protein ? `${num(x.protein)} g protein` : 'No protein logged')),
+      tip: dayTip(p, i, x => (x.hasProtein ? `${num(x.protein)} g protein` : 'No protein logged')),
     })), { height: 140, xLabels: labelIdx || pts.map((_, i) => i), onPick: open });
   }
 
@@ -260,6 +266,7 @@ export function showTrends(show) {
 export function initTrends({ data, openDay }) {
   getData = data;
   onOpenDay = openDay;
+  $('rangeBar').innerHTML = RANGES.map(x => `<button type="button" data-range="${x.id}">${x.label}</button>`).join('');
   $('rangeBar').onclick = ev => {
     const b = ev.target.closest('[data-range]');
     if (!b) return;

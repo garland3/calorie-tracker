@@ -17,23 +17,25 @@ export function firstDay(data) {
 }
 
 /**
- * One row per day in [from, to]: { day, kcal, protein, count, logged }.
+ * One row per day in [from, to]: { day, kcal, protein, hasProtein, count, logged }.
  * `logged` is false for days with nothing entered; those are left out of averages,
  * since an empty day usually means "forgot to log", not "ate nothing".
+ * `hasProtein` is true when any entry recorded protein (even 0 g); only those days count toward protein averages.
  */
 export function dailySeries(data, from, to) {
   const byDay = new Map();
   for (const e of liveEntries(data)) {
     if (e.date < from || e.date > to) continue;
-    const d = byDay.get(e.date) || { kcal: 0, protein: 0, count: 0 };
+    const d = byDay.get(e.date) || { kcal: 0, protein: 0, hasProtein: false, count: 0 };
     d.kcal += e.kcal || 0;
     d.protein += e.protein || 0;
+    if (e.protein != null) d.hasProtein = true;
     d.count++;
     byDay.set(e.date, d);
   }
   return dayRange(from, to).map(day => {
     const d = byDay.get(day);
-    return { day, kcal: d?.kcal || 0, protein: Math.round(d?.protein || 0), count: d?.count || 0, logged: !!d };
+    return { day, kcal: d?.kcal || 0, protein: Math.round(d?.protein || 0), hasProtein: !!d?.hasProtein, count: d?.count || 0, logged: !!d };
   });
 }
 
@@ -59,7 +61,7 @@ export function streak(data, today) {
 /** Headline numbers for a series. `goal` 0 means no goal is set. */
 export function summarize(series, goal = 0) {
   const logged = series.filter(s => s.logged);
-  const withProtein = logged.filter(s => s.protein > 0);
+  const withProtein = logged.filter(s => s.hasProtein);
   return {
     days: series.length,
     loggedDays: logged.length,
@@ -96,19 +98,20 @@ export function topFoods(data, from, to, limit = 8) {
 
 /**
  * Groups a long series into 7-day buckets (the last bucket ends on the last day), so a year still reads
- * as a chart. Each bucket: { day (first day), to, kcal (avg per logged day), protein, logged, loggedDays }.
+ * as a chart. Each bucket: { day (first day), to, kcal (avg per logged day), protein, hasProtein, logged, loggedDays }.
  */
 export function weeklyBuckets(series) {
   const out = [];
   for (let end = series.length; end > 0; end -= 7) {
     const chunk = series.slice(Math.max(0, end - 7), end);
     const logged = chunk.filter(s => s.logged);
-    const withProtein = logged.filter(s => s.protein > 0);
+    const withProtein = logged.filter(s => s.hasProtein);
     out.unshift({
       day: chunk[0].day,
       to: chunk[chunk.length - 1].day,
       kcal: logged.length ? Math.round(mean(logged.map(s => s.kcal))) : 0,
       protein: withProtein.length ? Math.round(mean(withProtein.map(s => s.protein))) : 0,
+      hasProtein: withProtein.length > 0,
       logged: logged.length > 0,
       loggedDays: logged.length,
     });
